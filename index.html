@@ -2,28 +2,57 @@
 <html lang="hy">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Սողոմոնի տաճար — 3D մոդել</title>
   <meta name="description" content="Սողոմոնի տաճարի ինտերակտիվ 3D մոդել՝ ըստ Աստվածաշնչի (1 Թագավորներ 6–7, 2 Տարեգրություն 3–4)։">
   <meta property="og:title" content="Սողոմոնի տաճար — 3D մոդել">
   <meta property="og:description" content="Քայլիր տաճարի բակերում, Սրբում և Սրբությունների սրբությունում։">
   <link rel="icon" href="TemplateData/favicon.ico">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1610; font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans Armenian", sans-serif; }
-    #unity-canvas { width: 100vw; height: 100vh; display: block; background: #1b1610; outline: none; touch-action: none; }
-    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f3e3c3; gap: 18px; }
-    #loading h1 { font-weight: 600; font-size: clamp(22px, 4vw, 38px); margin: 0; letter-spacing: .02em; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1610; font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans Armenian", sans-serif;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+    #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; background: #1b1610; outline: none; touch-action: none; }
+    .panel { background: rgba(20,16,10,.72); color: #f3e3c3; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f3e3c3; gap: 18px; z-index: 20; background: #1b1610; }
+    #loading h1 { font-weight: 600; font-size: clamp(22px, 4vw, 38px); margin: 0; }
     #loading p { margin: 0; opacity: .75; font-size: 15px; }
     #bar { width: min(360px, 70vw); height: 6px; background: #3a2f22; border-radius: 3px; overflow: hidden; }
     #fill { width: 0; height: 100%; background: linear-gradient(90deg, #c8963e, #f1cf7a); transition: width .2s; }
-    #help { position: fixed; left: 14px; bottom: 14px; max-width: 320px; background: rgba(20,16,10,.72); color: #f3e3c3; padding: 12px 14px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; backdrop-filter: blur(4px); display: none; }
+
+    /* top bar: mode switch + fullscreen */
+    #top { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: none; gap: 6px; z-index: 10; padding: 4px; border-radius: 22px; }
+    #top button { border: 0; border-radius: 18px; padding: 8px 14px; font-size: 14px; background: transparent; color: #f3e3c3; cursor: pointer; min-height: 36px; font-family: inherit; }
+    #top button.on { background: #c8963e; color: #1b1610; font-weight: 600; }
+    #fs { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); border: 0; border-radius: 18px; padding: 8px 12px; font-size: 14px; cursor: pointer; display: none; z-index: 10; min-height: 36px; font-family: inherit; }
+
+    /* desktop help */
+    #help { position: fixed; left: 14px; bottom: 14px; max-width: 330px; padding: 12px 14px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; display: none; z-index: 10; }
     #help b { color: #f1cf7a; }
     #help .close { position: absolute; right: 8px; top: 4px; cursor: pointer; opacity: .7; font-size: 16px; }
-    #toggle { position: fixed; left: 14px; bottom: 14px; background: rgba(20,16,10,.72); color: #f3e3c3; border: 0; border-radius: 18px; padding: 8px 14px; font-size: 13px; cursor: pointer; display: none; }
-    #fs { position: fixed; right: 14px; bottom: 14px; background: rgba(20,16,10,.72); color: #f3e3c3; border: 0; border-radius: 18px; padding: 8px 14px; font-size: 13px; cursor: pointer; display: none; }
-    .mobile-only { display: none; }
-    body.mobile .mobile-only { display: block; }
-    body.mobile .desktop-only { display: none; }
+    #toggle { position: fixed; left: 14px; bottom: 14px; border: 0; border-radius: 18px; padding: 8px 14px; font-size: 13px; cursor: pointer; display: none; z-index: 10; font-family: inherit; }
+
+    /* mobile joysticks */
+    .stick { position: fixed; bottom: max(22px, env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%;
+      background: rgba(20,16,10,.35); border: 2px solid rgba(241,207,122,.55); display: none; z-index: 10; touch-action: none; }
+    .stick .knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+      background: rgba(241,207,122,.85); box-shadow: 0 2px 8px rgba(0,0,0,.4); pointer-events: none; }
+    .stick .lbl { position: absolute; left: 0; right: 0; top: -22px; text-align: center; color: #f3e3c3; font-size: 12px; text-shadow: 0 1px 3px #000; pointer-events: none; }
+    #stickL { left: max(26px, env(safe-area-inset-left)); }
+    #stickR { right: max(26px, env(safe-area-inset-right)); }
+    #vert { position: fixed; right: max(176px, calc(env(safe-area-inset-right) + 150px)); bottom: max(30px, env(safe-area-inset-bottom)); display: none; flex-direction: column; gap: 10px; z-index: 10; }
+    #vert button { width: 54px; height: 54px; border-radius: 50%; border: 2px solid rgba(241,207,122,.55); background: rgba(20,16,10,.45); color: #f1cf7a; font-size: 22px; touch-action: none; }
+    #vert button.down { background: rgba(200,150,62,.8); color: #1b1610; }
+
+    /* portrait warning on phones */
+    #rotate { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #1b1610; color: #f3e3c3; z-index: 30; text-align: center; padding: 24px; font-size: 17px; }
+    #rotate .phone { width: 46px; height: 80px; border: 3px solid #f1cf7a; border-radius: 9px; animation: turn 1.8s ease-in-out infinite; }
+    @keyframes turn { 0%,25% { transform: rotate(0) } 60%,100% { transform: rotate(90deg) } }
+    @media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; transform: rotate(90deg); } }
+    #start { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 25; background: rgba(27,22,16,.55); }
+    #start button { border: 0; border-radius: 26px; padding: 14px 28px; font-size: 18px; background: #c8963e; color: #1b1610; font-weight: 600; font-family: inherit; }
+    body.mobile.portrait #rotate { display: flex; }
   </style>
 </head>
 <body>
@@ -35,62 +64,151 @@
     <p id="status">Բեռնվում է… 0%</p>
   </div>
 
-  <div id="help">
-    <span class="close" onclick="hideHelp()">×</span>
-    <div class="desktop-only">
-      <b>W A S D</b> կամ սլաքներ — քայլել<br>
-      <b>Մկնիկը սեղմած քաշել</b> — նայել շուրջը<br>
-      <b>Անիվ</b> — մոտեցնել / հեռացնել<br>
-      <b>E / Q</b> — վեր / վար, <b>Shift</b> — արագ
-    </div>
-    <div class="mobile-only">
-      <b>Մեկ մատով</b> — նայել շուրջը<br>
-      <b>Երկու մատով բացել/փակել</b> — առաջ / հետ<br>
-      <b>Երկու մատով քաշել</b> — տեղաշարժվել
-    </div>
+  <div id="top" class="panel">
+    <button id="mWalk">Քայլել</button>
+    <button id="mFly" class="on">Տեսախցիկ</button>
+  </div>
+  <button id="fs" class="panel">⛶</button>
+
+  <div id="help" class="panel">
+    <span class="close" id="helpClose">×</span>
+    <b>W A S D</b> կամ սլաքներ — շարժվել<br>
+    <b>Մկնիկը սեղմած քաշել</b> — նայել շուրջը<br>
+    <b>Shift</b> — արագ, <b>F</b> — փոխել ռեժիմը<br>
+    <b>Տեսախցիկ</b>՝ <b>E / Q</b> — վեր / վար, անիվ — մոտեցնել<br>
+    <b>Քայլել</b>՝ քայլում ես գետնով, ինչպես մարդ<br>
     <div style="margin-top:6px;opacity:.75">1 Թագավորներ 6–7 · 2 Տարեգրություն 3–4</div>
   </div>
-  <button id="toggle" onclick="showHelp()">Կառավարում</button>
-  <button id="fs">⛶ Լիաէկրան</button>
+  <button id="toggle" class="panel">Կառավարում</button>
+
+  <div id="stickL" class="stick"><div class="lbl">Շարժվել</div><div class="knob"></div></div>
+  <div id="stickR" class="stick"><div class="lbl">Նայել</div><div class="knob"></div></div>
+  <div id="vert"><button id="up">▲</button><button id="dn">▼</button></div>
+
+  <div id="rotate"><div class="phone"></div>Պտտիր հեռախոսը հորիզոնական</div>
+  <div id="start"><button id="startBtn">Սկսել</button></div>
 
   <script>
-    var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  {
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+    const $ = id => document.getElementById(id);
     if (isMobile) document.body.classList.add('mobile');
-    function hideHelp(){ document.getElementById('help').style.display='none'; document.getElementById('toggle').style.display='block'; }
-    function showHelp(){ document.getElementById('help').style.display='block'; document.getElementById('toggle').style.display='none'; }
 
-    var canvas = document.getElementById("unity-canvas");
-    var config = {
+    const checkOrientation = () => document.body.classList.toggle('portrait', window.innerHeight > window.innerWidth);
+    checkOrientation();
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 200));
+
+    let unity = null;
+    const send = (method, value) => { if (unity) unity.SendMessage('WebCamera', method, value); };
+    const f2 = v => v.toFixed(2);
+
+    // ---- mode ----
+    let mode = 'fly';
+    const setMode = m => {
+      mode = m;
+      $('mWalk').classList.toggle('on', m === 'walk');
+      $('mFly').classList.toggle('on', m === 'fly');
+      if (isMobile) $('vert').style.display = m === 'fly' ? 'flex' : 'none';
+      send('SetMode', m);
+    };
+    $('mWalk').onclick = () => setMode('walk');
+    $('mFly').onclick = () => setMode('fly');
+    window.addEventListener('keydown', e => { if (e.code === 'KeyF' && unity) setMode(mode === 'walk' ? 'fly' : 'walk'); }, true);
+
+    // ---- fullscreen + landscape lock (Android; iPhone ignores it) ----
+    const goFull = async () => {
+      const el = document.documentElement;
+      try { if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+    };
+    $('fs').onclick = goFull;
+
+    // ---- joysticks ----
+    function joystick(el, onChange) {
+      const knob = el.querySelector('.knob');
+      let id = null, cx = 0, cy = 0;
+      const R = 50;
+      const set = (x, y) => { knob.style.transform = `translate(${x * R}px, ${y * R}px)`; onChange(x, -y); };
+      const pos = t => {
+        let dx = (t.clientX - cx) / R, dy = (t.clientY - cy) / R;
+        const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+        set(dx, dy);
+      };
+      el.addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (id !== null) return;
+        const t = e.changedTouches[0]; id = t.identifier;
+        const r = el.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+        pos(t);
+      }, { passive: false });
+      el.addEventListener('touchmove', e => {
+        e.preventDefault();
+        for (const t of e.changedTouches) if (t.identifier === id) pos(t);
+      }, { passive: false });
+      const end = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; set(0, 0); } };
+      el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    }
+    joystick($('stickL'), (x, y) => send('SetMove', f2(x) + ',' + f2(y)));
+    joystick($('stickR'), (x, y) => {
+      const c = v => Math.sign(v) * Math.pow(Math.abs(v), 1.6); // finer control near the centre
+      send('SetLook', f2(c(x)) + ',' + f2(c(y)));
+    });
+    const hold = (btn, v) => {
+      const on = e => { e.preventDefault(); btn.classList.add('down'); send('SetVertical', String(v)); };
+      const off = e => { e.preventDefault(); btn.classList.remove('down'); send('SetVertical', '0'); };
+      btn.addEventListener('touchstart', on, { passive: false });
+      btn.addEventListener('touchend', off); btn.addEventListener('touchcancel', off);
+    };
+    hold($('up'), 1); hold($('dn'), -1);
+    document.addEventListener('gesturestart', e => e.preventDefault()); // iOS pinch-zoom of the page
+
+    // ---- help (desktop) ----
+    const showHelp = () => { $('help').style.display = 'block'; $('toggle').style.display = 'none'; };
+    const hideHelp = () => { $('help').style.display = 'none'; $('toggle').style.display = 'block'; };
+    $('helpClose').onclick = hideHelp; $('toggle').onclick = showHelp;
+
+    // ---- load Unity ----
+    const canvas = $('unity-canvas');
+    const config = {
       arguments: [],
       dataUrl: "Build/WebGL.data.unityweb",
       frameworkUrl: "Build/WebGL.framework.js.unityweb",
       codeUrl: "Build/WebGL.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
-      companyName: "ArtSak",
-      productName: "Solomon Temple",
-      productVersion: "0.1",
-      showBanner: function (msg, type) { if (type === 'error') console.error(msg); else console.warn(msg); }
+      companyName: "ArtSak", productName: "Solomon Temple", productVersion: "0.2",
+      showBanner: (msg, type) => { if (type === 'error') console.error(msg); else console.warn(msg); }
     };
-    if (isMobile) config.devicePixelRatio = 1;
+    if (isMobile) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    var script = document.createElement("script");
+    const script = document.createElement("script");
     script.src = "Build/WebGL.loader.js";
-    script.onload = function () {
-      createUnityInstance(canvas, config, function (p) {
-        document.getElementById("fill").style.width = (100 * p) + "%";
-        document.getElementById("status").textContent = "Բեռնվում է… " + Math.round(100 * p) + "%";
-      }).then(function (unity) {
-        document.getElementById("loading").style.display = "none";
-        showHelp();
-        var fs = document.getElementById("fs");
-        fs.style.display = "block";
-        fs.onclick = function () { unity.SetFullscreen(1); };
-        canvas.focus();
-      }).catch(function (message) {
-        document.getElementById("status").textContent = "Սխալ․ " + message;
-      });
+    script.onload = () => {
+      createUnityInstance(canvas, config, p => {
+        $('fill').style.width = (100 * p) + "%";
+        $('status').textContent = "Բեռնվում է… " + Math.round(100 * p) + "%";
+      }).then(instance => {
+        unity = instance;
+        $('loading').style.display = "none";
+        $('top').style.display = "flex";
+        if (isMobile) {
+          $('stickL').style.display = $('stickR').style.display = 'block';
+          $('vert').style.display = 'flex';
+          if (document.documentElement.requestFullscreen) {
+            $('fs').style.display = 'block';
+            $('start').style.display = 'flex';
+            $('startBtn').onclick = async () => { $('start').style.display = 'none'; await goFull(); checkOrientation(); };
+          }
+          send('SetMove', '0,0'); // tells the scene that page joysticks are in use
+        } else {
+          $('fs').style.display = 'block';
+          showHelp();
+          canvas.focus();
+        }
+      }).catch(message => { $('status').textContent = "Սխալ․ " + message; });
     };
     document.body.appendChild(script);
+  }
   </script>
 </body>
 </html>
