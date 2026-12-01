@@ -21,6 +21,8 @@
     #bar { width: min(360px, 70vw); height: 6px; background: #3a2f22; border-radius: 3px; overflow: hidden; }
     #fill { width: 0; height: 100%; background: linear-gradient(90deg, #c8963e, #f1cf7a); transition: width .2s; }
 
+    #counter { position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); z-index: 11; padding: 6px 11px; border-radius: 14px; font-size: 12.5px; line-height: 1.35; display: none; }
+    #counter b { color: #f1cf7a; font-weight: 600; }
     /* top bar: mode switch + fullscreen */
     #top { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: none; gap: 6px; z-index: 10; padding: 4px; border-radius: 22px; }
     #top button { border: 0; border-radius: 18px; padding: 8px 14px; font-size: 14px; background: transparent; color: #f3e3c3; cursor: pointer; min-height: 36px; font-family: inherit; }
@@ -69,6 +71,7 @@
     <button id="mFly" class="on">Տեսախցիկ</button>
   </div>
   <button id="fs" class="panel">⛶</button>
+  <div id="counter" class="panel">Այցելու՝ <b id="cV">…</b><br>Դիտում՝ <b id="cH">…</b></div>
 
   <div id="help" class="panel">
     <span class="close" id="helpClose">×</span>
@@ -167,6 +170,20 @@
     const showHelp = () => { $('help').style.display = 'block'; $('toggle').style.display = 'none'; };
     const hideHelp = () => { $('help').style.display = 'none'; $('toggle').style.display = 'block'; };
     $('helpClose').onclick = hideHelp; $('toggle').onclick = showHelp;
+
+
+    // ---- visitor counter (abacus.jasoncameron.dev, free, no account) ----
+    {
+      const NS = 'saq004-solomon-temple-3d';
+      const api = (op, key) => fetch(`https://abacus.jasoncameron.dev/${op}/${NS}/${key}`).then(r => r.json()).then(j => j.value).catch(() => null);
+      const fmt = n => (n == null || n < 0) ? '—' : n.toLocaleString('hy-AM');
+      let first = false;
+      try { first = !localStorage.getItem('st3d_seen'); if (first) localStorage.setItem('st3d_seen', '1'); } catch (e) {}
+      Promise.all([api('hit', 'views'), api(first ? 'hit' : 'get', 'visitors')]).then(([h, v]) => {
+        $('cH').textContent = fmt(h); $('cV').textContent = fmt(v);
+        $('counter').style.display = 'block';
+      });
+    }
 
     // ---- load Unity ----
     const canvas = $('unity-canvas');
