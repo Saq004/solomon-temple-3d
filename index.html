@@ -55,6 +55,39 @@
     #start { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 25; background: rgba(27,22,16,.55); }
     #start button { border: 0; border-radius: 26px; padding: 14px 28px; font-size: 18px; background: #c8963e; color: #1b1610; font-weight: 600; font-family: inherit; }
     body.mobile.portrait #rotate { display: flex; }
+
+    /* ---- guide: zone banner, near button, info card, list ---- */
+    #zone { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 52px); left: 50%; transform: translateX(-50%); z-index: 9; text-align: center;
+      padding: 8px 18px; border-radius: 14px; display: none; cursor: pointer; transition: opacity .6s; max-width: 80vw; }
+    #zone .zt { font-size: clamp(17px, 2.6vw, 24px); font-weight: 650; color: #f1cf7a; letter-spacing: .3px; }
+    #zone .zs { font-size: 13px; opacity: .85; margin-top: 2px; }
+    #zone.small { padding: 4px 12px; }
+    #zone.small .zt { font-size: 14px; }
+    #zone.small .zs { display: none; }
+    #near { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 11; display: none;
+      border: 2px solid #f1cf7a; border-radius: 24px; padding: 10px 18px; font-size: 15.5px; font-family: inherit; cursor: pointer; color: #f3e3c3;
+      background: rgba(20,16,10,.78); box-shadow: 0 4px 16px rgba(0,0,0,.45); animation: pop .35s ease-out; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #near b { color: #f1cf7a; }
+    body.mobile #near { max-width: 34vw; font-size: 14px; padding: 9px 14px; }
+    @keyframes pop { from { transform: translateX(-50%) scale(.85); opacity: 0 } to { transform: translateX(-50%) scale(1); opacity: 1 } }
+    #guideBtn { position: fixed; top: max(10px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 52px); border: 0; border-radius: 18px;
+      padding: 8px 13px; font-size: 14px; cursor: pointer; display: none; z-index: 10; min-height: 36px; font-family: inherit; }
+    .sheet { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(10,8,5,.45); }
+    .sheet .card { position: relative; width: min(600px, 92vw); max-height: 84vh; max-height: 84dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+      border-radius: 14px; padding: 18px 20px 16px; background: rgba(28,22,14,.96); color: #f3e3c3; box-shadow: 0 10px 40px rgba(0,0,0,.6); border: 1px solid rgba(241,207,122,.35);
+      -webkit-user-select: text; user-select: text; }
+    .card h2 { margin: 0 30px 10px 0; font-size: clamp(18px, 2.6vw, 23px); color: #f1cf7a; font-weight: 650; line-height: 1.3; }
+    .card p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.6; }
+    .card ul { margin: 0 0 10px; padding-left: 20px; font-size: 14.5px; line-height: 1.55; }
+    .card li { margin-bottom: 4px; }
+    .card .refs { font-size: 14px; color: #e8b860; border-top: 1px solid rgba(241,207,122,.25); padding-top: 9px; margin-top: 4px; }
+    .card .x { position: absolute; right: 10px; top: 8px; border: 0; background: transparent; color: #f3e3c3; font-size: 26px; cursor: pointer; line-height: 1; padding: 4px 8px; }
+    .card .go { border: 0; border-radius: 16px; padding: 7px 13px; margin-top: 10px; background: #c8963e; color: #1b1610; font-weight: 600; font-family: inherit; font-size: 14px; cursor: pointer; }
+    #list h3 { margin: 14px 0 6px; font-size: 14px; color: #e8b860; text-transform: none; font-weight: 600; }
+    #list .items { display: flex; flex-wrap: wrap; gap: 7px; }
+    #list .items button { border: 1px solid rgba(241,207,122,.45); background: rgba(241,207,122,.08); color: #f3e3c3; border-radius: 16px; padding: 7px 12px; font-family: inherit; font-size: 14px; cursor: pointer; }
+    #list .items button:hover { background: rgba(241,207,122,.22); }
+    #welcome .card p { font-size: 15px; }
   </style>
 </head>
 <body>
@@ -80,6 +113,7 @@
     <b>Shift</b> — արագ, <b>F</b> — փոխել ռեժիմը<br>
     <b>Տեսախցիկ</b>՝ <b>E / Q</b> — վեր / վար, անիվ — մոտեցնել<br>
     <b>Քայլել</b>՝ քայլում ես գետնով, ինչպես մարդ<br>
+    <b>I</b> — բացատրություն, <b>G</b> — ուղեցույց<br>
     <div style="margin-top:6px;opacity:.75">1 Թագավորներ 6–7 · 2 Տարեգրություն 3–4</div>
   </div>
   <button id="toggle" class="panel">Կառավարում</button>
@@ -88,9 +122,24 @@
   <div id="stickR" class="stick"><div class="lbl">Նայել</div><div class="knob"></div></div>
   <div id="vert"><button id="up">▲</button><button id="dn">▼</button></div>
 
+
+  <div id="zone" class="panel"><div class="zt"></div><div class="zs"></div></div>
+  <button id="near"></button>
+  <button id="guideBtn" class="panel">📖 Ուղեցույց</button>
+  <div id="info" class="sheet"><div class="card"><button class="x" aria-label="Փակել">×</button><div class="body"></div></div></div>
+  <div id="list" class="sheet"><div class="card"><button class="x" aria-label="Փակել">×</button>
+    <h2>Ուղեցույց</h2><p style="opacity:.8;font-size:14px">Ընտրիր, և տեսախցիկը կտանի քեզ այնտեղ։</p><div class="groups"></div></div></div>
+  <div id="welcome" class="sheet"><div class="card"><button class="x" aria-label="Փակել">×</button>
+    <h2>Բարի գալուստ Սողոմոնի տաճար</h2>
+    <p>Սա Երուսաղեմի տաճարի մոդելն է՝ ըստ Աստվածաշնչի նկարագրության (1 Թագավորներ 6–8, 2 Տարեգրություն 2–5)։ Չափերը կանգուններով են. 1 կանգուն ≈ 44,5 սմ։</p>
+    <ul><li>Երբ մոտենում ես որևէ առարկայի, ներքևում կհայտնվի <b style="color:#f1cf7a">ⓘ</b> կոճակը. սեղմիր և կարդա բացատրությունը։</li>
+    <li><b style="color:#f1cf7a">📖 Ուղեցույց</b>՝ բոլոր կարևոր վայրերի ցանկը։</li>
+    <li>Վերևում կտեսնես, թե որ մասում ես գտնվում. սեղմիր անվան վրա՝ ավելին իմանալու համար։</li></ul>
+    <button class="go">Սկսել</button></div></div>
   <div id="rotate"><div class="phone"></div>Պտտիր հեռախոսը հորիզոնական</div>
   <div id="start"><button id="startBtn">Սկսել</button></div>
 
+  <script src="guide.js"></script>
   <script>
   {
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
@@ -166,6 +215,69 @@
     hold($('up'), 1); hold($('dn'), -1);
     document.addEventListener('gesturestart', e => e.preventDefault()); // iOS pinch-zoom of the page
 
+
+    // ---- guide (zones, near info, list) ----
+    const Z = window.ST3D_ZONES || {}, I = window.ST3D_INFO || {}, L = window.ST3D_LIST || [];
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    let zoneId = '', nearId = '', zoneTimer = 0, seenMostHoly = false;
+    const openSheet = id => { $(id).style.display = 'flex'; send('SetMove', '0,0'); send('SetLook', '0,0'); };
+    const closeSheet = id => { $(id).style.display = 'none'; };
+    document.querySelectorAll('.sheet').forEach(sh => {
+      sh.addEventListener('click', e => { if (e.target === sh) closeSheet(sh.id); });
+      sh.querySelector('.x').onclick = () => closeSheet(sh.id);
+      ['touchstart', 'touchmove'].forEach(ev => sh.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+    });
+    const showInfo = id => {
+      const d = I[id]; if (!d) return;
+      let h = `<h2>${esc(d.t)}</h2><p>${esc(d.b)}</p>`;
+      if (d.f && d.f.length) h += '<ul>' + d.f.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+      if (d.r) h += `<div class="refs">📖 ${esc(d.r)}</div>`;
+      $('info').querySelector('.body').innerHTML = h;
+      openSheet('info');
+    };
+    window.st3dShowInfo = showInfo;
+    window.st3dZone = id => {
+      zoneId = id; const z = Z[id]; const el = $('zone');
+      if (!z) { el.style.display = 'none'; return; }
+      el.querySelector('.zt').textContent = z.t; el.querySelector('.zs').textContent = z.s;
+      el.classList.remove('small'); el.style.display = 'block'; el.style.opacity = 1;
+      clearTimeout(zoneTimer); zoneTimer = setTimeout(() => el.classList.add('small'), 5000);
+      if (id === 'mostholy' && !seenMostHoly) { seenMostHoly = true; showInfo('mostholy'); }
+    };
+    $('zone').onclick = () => {
+      const map = { mostholy: 'mostholy', holy: 'showbread', porch: 'porch', innercourt: 'innercourt', forest: 'forest', palace: 'throne' };
+      if (zoneId === 'holy') { const z = Z.holy; $('info').querySelector('.body').innerHTML = `<h2>${esc(z.t)}</h2><p>Տաճարի մեծ սենյակը՝ 40 կանգուն երկար, 20 կանգուն լայն (մոտ 18 × 9 մ)։ Պատերը ներսից մայրու փայտով էին պատված, իսկ հատակը՝ ոսկով։ Այստեղ էին աշտանակները, ընծայության հացի սեղանները և խնկի զոհասեղանը։ Մտնում էին միայն քահանաները՝ ծառայության համար։</p><div class="refs">📖 1 Թագավորներ 6:15–18, 30 · 2 Տարեգրություն 4:7, 8 · Եբրայեցիներ 9:6</div>`; openSheet('info'); return; }
+      if (map[zoneId]) showInfo(map[zoneId]); else openSheet('list');
+    };
+    window.st3dNear = id => {
+      nearId = id; const b = $('near');
+      if (!id || !I[id]) { b.style.display = 'none'; return; }
+      b.innerHTML = `ⓘ <b>${esc(I[id].t.split(' — ')[0])}</b>`;
+      b.style.display = 'none'; void b.offsetWidth; b.style.display = 'block';
+    };
+    $('near').onclick = () => showInfo(nearId);
+    // list
+    {
+      const g = $('list').querySelector('.groups');
+      L.forEach(([title, ids]) => {
+        const h = document.createElement('h3'); h.textContent = title; g.appendChild(h);
+        const box = document.createElement('div'); box.className = 'items'; g.appendChild(box);
+        ids.forEach(id => {
+          if (!I[id]) return;
+          const b = document.createElement('button'); b.textContent = I[id].t.split(' — ')[0];
+          b.onclick = () => { closeSheet('list'); setMode('fly'); send('GoTo', id); setTimeout(() => showInfo(id), 600); };
+          box.appendChild(b);
+        });
+      });
+    }
+    $('guideBtn').onclick = () => openSheet('list');
+    $('welcome').querySelector('.go').onclick = () => closeSheet('welcome');
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Escape') document.querySelectorAll('.sheet').forEach(sh => closeSheet(sh.id));
+      if (e.code === 'KeyI' && nearId) showInfo(nearId);
+      if (e.code === 'KeyG' && unity) openSheet('list');
+    }, true);
+
     // ---- help (desktop) ----
     const showHelp = () => { $('help').style.display = 'block'; $('toggle').style.display = 'none'; };
     const hideHelp = () => { $('help').style.display = 'none'; $('toggle').style.display = 'block'; };
@@ -193,7 +305,7 @@
       frameworkUrl: "Build/WebGL.framework.js.unityweb",
       codeUrl: "Build/WebGL.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
-      companyName: "ArtSak", productName: "Solomon Temple", productVersion: "0.2",
+      companyName: "ArtSak", productName: "Solomon Temple", productVersion: "0.3",
       showBanner: (msg, type) => { if (type === 'error') console.error(msg); else console.warn(msg); }
     };
     if (isMobile) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -208,6 +320,9 @@
         unity = instance;
         $('loading').style.display = "none";
         $('top').style.display = "flex";
+        $('guideBtn').style.display = 'block';
+        let firstVisit = true; try { firstVisit = !localStorage.getItem('st3d_welcomed'); localStorage.setItem('st3d_welcomed', '1'); } catch (e) {}
+        if (firstVisit) setTimeout(() => openSheet('welcome'), isMobile ? 1200 : 300);
         if (isMobile) {
           $('stickL').style.display = $('stickR').style.display = 'block';
           $('vert').style.display = 'flex';
